@@ -4,7 +4,7 @@
   "version": "1.0.0",
   "private": true,
   "engines": {
-    "node": ">=26.11.1 <27"
+    "node": ">=26.15.1 <27"
   },
   "scripts": {
     "dev": "astro dev --host 127.0.0.1",
@@ -21,25 +21,32 @@
     "astro": "astro"
   },
   "dependencies": {
-    "@astrojs/node": "11.1.7",
-    "@astrojs/react": "7.0.1",
-    "@fontsource-variable/dm-sans": "5.3.0",
-    "@fontsource-variable/manrope": "5.3.0",
-    "astro": "7.3.8",
-    "lucide-react": "1.55.0",
-    "react": "19.3.0",
-    "react-dom": "19.3.0",
-    "sharp": "0.35.5"
+    "@astrojs/node": "11.2.3",
+    "@astrojs/react": "7.1.13",
+    "@fontsource-variable/dm-sans": "6.0.2",
+    "@fontsource-variable/manrope": "6.0.1",
+    "astro": "7.5.8",
+    "lucide-react": "1.98.0",
+    "react": "19.3.1",
+    "react-dom": "19.3.1",
+    "sharp": "0.35.6"
   },
   "devDependencies": {
-    "@astrojs/check": "0.9.10",
-    "@playwright/test": "1.64.0",
-    "@types/node": "26.6.5",
-    "@types/react": "19.3.0",
+    "@astrojs/check": "0.9.12",
+    "@playwright/test": "1.66.1",
+    "@types/node": "26.6.12",
+    "@types/react": "19.3.4",
     "@types/react-dom": "19.3.0",
-    "@typescript/native": "npm:typescript@7.0.2",
-    "prettier": "3.9.10",
-    "prettier-plugin-astro": "1.1.1",
+    "@typescript/native": "npm:typescript@7.1.2",
+    "prettier": "3.10.3",
+    "prettier-plugin-astro": "1.1.2",
     "typescript": "npm:@typescript/typescript6@6.0.2"
+  },
+  "packageManager": "npm@12.2.3",
+  "overrides": {
+    "svgo@4.1.0": {
+      "css-select": "7.0.0",
+      "css-what": "8.1.0"
+    }
   }
 }

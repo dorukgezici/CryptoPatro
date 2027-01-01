@@ -25,7 +25,7 @@ This release is a manual portfolio tracker. It does not connect exchanges, hold 
 
 ## Run locally
 
-Requirements: Node.js 26.11.1, Python 3.15.0, and [uv](https://docs.astral.sh/uv/getting-started/installation/) 0.13.0. Exact dependency versions and the TypeScript compatibility arrangement are documented in [docs/versions.md](docs/versions.md).
+Requirements: Node.js 26.15.1, npm 12.2.3, Python 3.15.3, and [uv](https://docs.astral.sh/uv/getting-started/installation/) 0.14.0. Exact dependency versions and the TypeScript compatibility arrangement are documented in [docs/versions.md](docs/versions.md).
 
 Start the backend in one terminal:
 
@@ -79,7 +79,7 @@ For a public deployment, put the frontend behind HTTPS, set `PUBLIC_SITE_URL` to
 
 The [production chart](backend/helm/README.md) runs the public app on the existing k3s cluster through Argo CD, with immutable ARM64 image pins and persistent Longhorn storage. The chart uses `shared_proxy` capacity controls because the existing ingress hides visitor IPs. OCI, Traefik, and the legacy database were left unchanged. Preview migration, shared-proxy quotas, and the public portfolio and sharing flows passed verification. See the [verification report](docs/verification.md) for the deployed revision and evidence.
 
-The Python 3.15 runtime is installed by uv on Debian Trixie because the official `python:3.15.0-slim` Docker tag was not yet published at verification time.
+The backend image uses uv to install Python 3.15.3 on Debian Trixie.
 
 ## Privacy and data
 
