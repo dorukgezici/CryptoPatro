@@ -1,6 +1,6 @@
 # Production chart
 
-The existing Argo CD application `cryptopatro` in namespace `argocd` reads this directory from `https://github.com/dorukgezici/CryptoPatro` and renders resources into namespace `default`. Production is pinned to revision `4988d0635829e907fe7567bd06f0bf3e638f1efc`. Argo CD owns the deployment; there is no Helm release to upgrade. The application has automatic sync, pruning, and self-healing enabled. A change to its tracked revision can deploy immediately. Publish and verify a new release, then update the immutable source revision deliberately. The rebuild branch is separate from the legacy `main` branch; resetting the source to `HEAD` would currently restore the old chart.
+The Argo CD application `cryptopatro` in namespace `argocd` reads this directory from `https://github.com/dorukgezici/CryptoPatro` and renders resources into namespace `default`. It tracks `HEAD` on the default branch (`main`) with automatic sync, pruning, and self-healing enabled. Argo CD owns the deployment. There is no Helm release to upgrade. Merging a chart change into `main` can deploy it immediately. Publish and verify images before merging their immutable digest pins.
 
 The chart keeps the existing Deployment, Service, Ingress and ServiceAccount names, plus the Deployment's immutable selector labels. The existing Service port `8000` now targets the frontend's named `http` port `4321`. The ingress remains `cryptopatro.pub.gezici.me`, class `traefik`, certificate secret `cryptopatro-tls`, and certificate issuer `cloudflare`.
 
@@ -21,14 +21,14 @@ The NetworkPolicy accepts TCP `4321` only from pods with both Traefik labels in 
 
 ## Image and proxy preparation
 
-Both release images are published and pinned in `values.yaml`. The tags identify application source commit `f53df099927bc3368cc524d2484a7431ff80ea27`. Both images target `linux/arm64`, matching the cluster nodes. [Release publishing](https://github.com/dorukgezici/CryptoPatro/actions/runs/38141973864) and [verification](https://github.com/dorukgezici/CryptoPatro/actions/runs/38141973862) passed for that source revision.
+Both release images target `linux/arm64` and are pinned in `values.yaml`. The [backend release](https://github.com/dorukgezici/CryptoPatro/actions/runs/38141973864) uses source `f53df09`. The [redesigned frontend](https://github.com/dorukgezici/CryptoPatro/actions/runs/53180390468) uses [verified source](https://github.com/dorukgezici/CryptoPatro/actions/runs/53180386759) `326991c`.
 
 | Container | Repository | Pinned digest |
 | --- | --- | --- |
 | Backend | `dorukgezici/cryptopatro` | `sha256:f7f320d184e65147d599e79df29528f175788a362001d65d772afe6fac7cbb86` |
-| Frontend | `dorukgezici/cryptopatro` | `sha256:88c9e632f0eff6df9db78ee686c959858be2f5a790dc03cdbcab1380a20cef10` |
+| Frontend | `dorukgezici/cryptopatro` | `sha256:8ff4203daaa51ada99def8861bde85f2f3f156f07089050d58484d81faaaff02` |
 
-A nonempty digest renders `repository@sha256:...` and takes precedence over the tag. With an empty digest, the chart uses `repository:tag`; use an immutable release tag in that case. For a later release, publish platform-compatible images and update both digest pins after verification. Do not reuse the legacy `latest` image for either new container.
+A nonempty digest renders `repository@sha256:...` and takes precedence over the tag. With an empty digest, the chart uses `repository:tag`. Use an immutable release tag in that case. For a later release, run the Build Release Images workflow on the source commit, verify the ARM64 manifests and update the digest pins for changed components. Do not reuse the legacy `latest` image.
 
 `frontend.publicSiteUrl` is already set to `https://cryptopatro.pub.gezici.me`, and the published frontend was built for that origin. A different deployment origin requires a frontend build with matching Astro `security.allowedDomains` configuration. That setting is part of the built server; changing only the runtime public URL does not update proxy trust. Traefik must remove caller-supplied forwarding headers unless they came from an explicitly trusted upstream. Astro uses the first forwarded address once the host is allowed, so a hostname allowlist alone does not authenticate the proxy.
 
@@ -101,7 +101,7 @@ Take a snapshot before every application or schema change, and arrange a regular
 
 ## Rollback and restore
 
-Use a reviewed Git revert or image change as the normal rollback, publish it, and select that immutable revision in the Argo source. `kubectl rollout undo` is temporary while Argo self-healing remains enabled. Schema version 3 is checked at startup; an older image may refuse a newer database. Version 3 adds the persistent AI budget ledger. Keep each pre-upgrade snapshot with its corresponding Git revision and image tags.
+For normal rollback, restore the previous image pins in a reviewed commit on `main` and verify that Argo CD syncs that commit. `kubectl rollout undo` is temporary while Argo self-healing remains enabled. Schema version 3 is checked at startup. An older image may refuse a newer database. Version 3 adds the persistent AI budget ledger. Keep each pre-upgrade snapshot with its corresponding Git revision and image tags.
 
 For an emergency application rollback that needs inspection first, disable automated reconciliation, then select and sync the reviewed previous Git revision:
 

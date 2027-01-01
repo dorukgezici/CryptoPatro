@@ -20,37 +20,67 @@ export function escapeXml(text: string) {
     (c) => ({ '<': '&lt;', '>': '&gt;', '&': '&amp;', "'": '&apos;', '"': '&quot;' })[c] || '',
   );
 }
-export function postcardSvg(share: Share): string {
-  const words = share.title.split(/\s+/).flatMap((word) => word.match(/.{1,26}/gu) || []);
-  const lines: string[] = [''];
-  for (const word of words) {
-    const i = lines.length - 1;
-    if ((lines[i] + ' ' + word).trim().length > 26 && lines[i]) lines.push(word);
-    else lines[i] = (lines[i] + ' ' + word).trim();
+export function postcardSvg(share: Share, background: string): string {
+  // Budget enough space even for a 60-character title with no word breaks.
+  const letters = Array.from(share.title);
+  const lines: string[] = [];
+  while (letters.length) {
+    const limit = 22;
+    const space = letters.slice(0, limit + 1).lastIndexOf(' ');
+    const count =
+      letters.length > limit && space >= Math.max(10, letters.length - (2 - lines.length) * limit)
+        ? space
+        : limit;
+    lines.push(letters.splice(0, count).join('').trim());
+    if (letters[0] === ' ') letters.shift();
   }
-  let offset = 70;
-  const colors = ['#ee9250', '#9894cf', '#a1b9a6', '#9bbacf', '#dfbcb5', '#aac4db'];
-  const bars = share.allocation
-    .map((a, i) => {
-      const width = (1050 * a.pct) / 100;
-      const svg = `<rect x="${offset.toFixed(2)}" y="330" width="${Math.max(width - 5, 0).toFixed(2)}" height="80" rx="5" fill="${/^#[a-fA-F0-9]{6}$/.test(a.color) ? a.color : colors[i % colors.length]}"/>`;
-      offset += width;
-      return svg;
+  const heading = lines
+    .map((line, i) => {
+      const y = 232 + (i - (lines.length - 1) / 2) * 60;
+      const width = Array.from(line).reduce(
+        (sum, c) =>
+          sum +
+          (/[MW@%]/.test(c) ? 1.15 : c.codePointAt(0)! > 255 ? 1.1 : /[A-Z]/.test(c) ? 0.84 : 0.7),
+        0,
+      );
+      return `<text x="60" y="${y}" fill="#ffffff" font-size="${Math.min(56, Math.floor(638 / width))}" font-weight="bold">${escapeXml(line)}</text>`;
     })
     .join('');
-  const labels = share.allocation
-    .map(
-      (a, i) =>
-        `<text x="${70 + i * 175}" y="449" font-size="17" fill="#7c896b">${escapeXml(a.symbol)}</text><text x="${70 + i * 175}" y="492" font-size="35" fill="#293c26">${a.pct.toFixed(1)}%</text>`,
-    )
+  let offset = 60;
+  const segments = share.allocation
+    .map((a, i) => {
+      const w = (1080 * a.pct) / 100;
+      const color = /^#[a-fA-F0-9]{6}$/.test(a.color) ? a.color : '#ff762f';
+      const x = 60 + i * 180;
+      const item = `<rect x="${offset.toFixed(2)}" y="346" width="${Math.max(w - 4, 0).toFixed(2)}" height="25" rx="6" fill="${color}"/>
+    <circle cx="${x + 7}" cy="413" r="7" fill="${color}"/><text x="${x + 25}" y="420" fill="#d2d2d6" font-size="21">${escapeXml(a.symbol)}</text>
+    <text x="${x}" y="472" fill="white" font-size="38">${a.pct.toFixed(1)}%</text>`;
+      offset += w;
+      return item;
+    })
     .join('');
-  return `<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="630" viewBox="0 0 1200 630"><rect width="1200" height="630" fill="#f1edda"/><g font-family="DejaVu Sans,Arial,sans-serif"><rect x="70" y="48" width="36" height="36" rx="10" fill="#e36b45"/><path d="M88 53v26M75 66h26M78 56l20 20M78 76l20-20" stroke="#fff9ee" stroke-width="3"/><text x="117" y="76" font-size="25" font-weight="700" fill="#293c26">cryptopatro.</text><text x="1130" y="75" text-anchor="end" font-size="14" letter-spacing="3" fill="#8b9375">PORTFOLIO POSTCARD</text>${lines
-    .slice(0, 3)
-    .map(
-      (line, i) =>
-        `<text x="70" y="${170 + i * 59}" font-size="${line.length > 30 ? 39 : 53}" fill="#293c26" font-weight="500">${escapeXml(line)}</text>`,
-    )
-    .join(
-      '',
-    )}<g stroke="#e36b45" stroke-width="18" transform="translate(1035 220)"><path d="M0-75V75M-75 0H75M-53-53L53 53M-53 53L53-53"/></g>${bars}${labels}<line x1="70" x2="1130" y1="530" y2="530" stroke="#d9dec6"/><text x="70" y="567" font-size="14" fill="#8a9878">${share.is_demo ? 'Sample portfolio' : 'Self-reported portfolio'}${share.data_source === 'sample' ? ' · Sample prices' : share.data_source === 'cached' ? ' · Cached prices' : ' · CoinGecko'}${share.profit_loss_pct !== null ? ` · Unrealized return ${share.profit_loss_pct >= 0 ? '+' : ''}${share.profit_loss_pct.toFixed(1)}%` : ''}</text><text x="70" y="591" font-size="13" fill="#9aa387">Quotes: ${escapeXml(new Date(share.as_of).toISOString().replace('T', ' ').slice(0, 16))} UTC. Not a recommendation.</text><text x="1130" y="568" text-anchor="end" font-size="17" fill="#728561">Built by Doruk Gezici</text><text x="1130" y="591" text-anchor="end" font-size="13" fill="#8a9878">github.com/dorukgezici</text></g></svg>`;
+  const source =
+    share.data_source === 'sample'
+      ? 'Sample prices'
+      : share.data_source === 'cached'
+        ? 'Cached prices'
+        : 'CoinGecko';
+  const gain = share.profit_loss_pct;
+  const note =
+    gain === null ? '' : ' · Unrealized return ' + (gain >= 0 ? '+' : '') + gain.toFixed(2) + '%';
+  const stamp = escapeXml(new Date(share.as_of).toISOString().replace('T', ' ').slice(0, 16));
+  return `<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" width="1200" height="630">
+  <defs><linearGradient id="shade" x2="0" y2="1"><stop stop-color="#09090b" stop-opacity=".65"/><stop offset=".35" stop-color="#09090b" stop-opacity="0"/><stop offset="1" stop-color="#09090b"/></linearGradient>
+  <clipPath id="disc"><circle cx="20" cy="20" r="19"/></clipPath></defs>
+  <rect width="1200" height="630" fill="#09090b"/><image width="1200" height="490" xlink:href="${background}"/><rect width="1200" height="490" fill="url(#shade)"/>
+  <g font-family="DejaVu Sans,Arial,sans-serif" fill="#ffffff">
+  <g transform="translate(60,44) rotate(-32,20,20)" clip-path="url(#disc)" fill="#ff762f"><path d="M0 0h40v17H0zM0 19h40v5H0zM0 27h40v4H0zM0 34h40v4H0z"/></g>
+  <text x="112" y="75" font-weight="bold" font-size="30">CryptoPatro</text>
+  <text x="1140" y="72" font-size="18" letter-spacing="3" text-anchor="end">PORTFOLIO POSTCARD</text>
+  ${heading}${segments}
+  <path d="M60 514H1140" stroke="#424248"/>
+  <g font-size="19" fill="#c4c4ca"><text x="60" y="558">${share.is_demo ? 'Sample portfolio' : 'Self-reported portfolio'} · ${source}${note}</text>
+  <text x="60" y="591">Quotes ${stamp} UTC</text>
+  <text x="1140" y="558" text-anchor="end" fill="#ffffff">Built by Doruk Gezici</text>
+  <text x="1140" y="591" text-anchor="end">github.com/dorukgezici</text></g></g></svg>`;
 }

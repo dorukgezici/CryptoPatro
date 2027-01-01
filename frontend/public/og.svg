@@ -1,1 +1,9 @@
-<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="630" viewBox="0 0 1200 630"><rect width="1200" height="630" fill="#f4f3e9"/><circle cx="1030" cy="340" r="230" fill="none" stroke="#ed633f" stroke-width="110"/><circle cx="1030" cy="340" r="130" fill="#f4f3e9"/><text x="70" y="100" font-family="Arial,sans-serif" font-size="32" font-weight="700" fill="#202920">cryptopatro</text><text x="70" y="270" font-family="Arial,sans-serif" font-size="82" font-weight="700" fill="#202920">Your crypto,</text><text x="70" y="370" font-family="Arial,sans-serif" font-size="82" font-weight="700" fill="#202920">a little clearer.</text><text x="70" y="470" font-family="Arial,sans-serif" font-size="27" fill="#687061">Track. Understand. Share your perspective.</text><text x="70" y="570" font-family="Arial,sans-serif" font-size="22" fill="#687061">Free and open source. Built by Doruk Gezici.</text></svg>
+<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="630" viewBox="0 0 1200 630">
+  <defs><clipPath id="disc"><circle cx="20" cy="20" r="19"/></clipPath></defs>
+  <g fill="#ff762f" clip-path="url(#disc)" transform="translate(72 68) rotate(-32 20 20)"><path d="M0 0h40v17H0zM0 19h40v5H0zM0 27h40v4H0zM0 34h40v4H0z"/></g>
+  <g font-family="Arial, sans-serif" fill="#fff">
+    <text x="123" y="100" font-weight="bold" font-size="32">CryptoPatro</text>
+    <g font-weight="bold" font-size="88" letter-spacing="-5"><text x="68" y="293">Your crypto,</text><text x="68" y="393" fill="#ff762f">in focus.</text></g>
+    <text x="73" y="535" font-size="25">Free, open-source portfolio tracker</text>
+  </g>
+</svg>

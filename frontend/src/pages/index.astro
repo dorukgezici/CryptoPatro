@@ -1,18 +1,205 @@
 ---
+import horizon from '../assets/horizon.webp';
 import Layout from '../layouts/Layout.astro';
-import App from '../components/App';
+import SiteHeader from '../components/SiteHeader.astro';
+import SiteFooter from '../components/SiteFooter.astro';
+import {
+  ArrowRight,
+  CirclePlay,
+  ArrowUpRight,
+  ChartSpline,
+  Bell,
+  Sparkles,
+  Plus,
+} from 'lucide-react';
+import MarketStrip from '../components/MarketStrip';
+import { Postcard } from '../components/Postcard';
+import { money, percent } from '../lib/api';
+import { demoPortfolio } from '../lib/demo';
+import { PortfolioChart } from '../components/charts';
+import '../styles/landing.css';
+if (Astro.url.searchParams.has('start') || Astro.url.searchParams.has('share'))
+  return Astro.redirect('/app' + Astro.url.search);
+const faq = [
+  [
+    'What does CryptoPatro cost?',
+    'It’s free and open source. You can try the demo, save your holdings, ask Patro questions and share postcards without a subscription.',
+  ],
+  [
+    'Do I need to connect a wallet?',
+    'No. Select a coin and enter the amount you own. Add your average buy price if you want to see unrealized gains and losses. CryptoPatro never needs your seed phrase or exchange keys.',
+  ],
+  [
+    'Which assets can I track?',
+    'Bitcoin, Ethereum, Solana, USD Coin, Avalanche and Chainlink. Prices are in US dollars. CoinGecko provides quotes and seven days of price history. Cached or sample prices are labeled.',
+  ],
+  [
+    'Where is my portfolio saved?',
+    'Holdings are stored on the server. A private key saved in this browser gives you access. Clearing browser data will remove that key. There is no account recovery or cross-device sync.',
+  ],
+  [
+    'What can others see when I share?',
+    'Anyone with the link can see your postcard title, asset names and allocation percentages. You can choose to include your unrealized return percentage. Balances, quantities and buy prices stay private.',
+  ],
+];
 ---
 
 <Layout>
-  <App client:load />
-  <noscript>
-    <main class="no-script">
-      <h1>Your crypto, a little clearer.</h1>
-      <p>
-        CryptoPatro is a free, open-source portfolio tracker by Doruk Gezici. Enable JavaScript to
-        explore the sample portfolio and track your own holdings.
-      </p>
-      <a href="/about">Read how it works</a>
-    </main>
-  </noscript>
+  <SiteHeader />
+  <main id="main">
+    <section class="hero">
+      <img
+        class="hero-art"
+        src={horizon.src}
+        alt=""
+        width={horizon.width}
+        height={horizon.height}
+        fetchpriority="high"
+      />
+      <div class="frame hero-inner">
+        <div class="kicker">
+          <i /> Free & open source
+        </div>
+        <h1>
+          Your crypto,
+          <br />
+          <em>in focus.</em>
+        </h1>
+        <p>
+          Track your crypto portfolio, see what’s moving, and understand your allocation. No wallet
+          connection needed.
+        </p>
+        <div class="actions">
+          <a class="button primary" href="/app?start=1">
+            Start tracking <ArrowRight size={19} />
+          </a>
+          <a class="button secondary" href="/app?demo=1">
+            <CirclePlay size={19} />
+            View demo
+          </a>
+        </div>
+      </div>
+    </section>
+    <MarketStrip client:load />
+    <section class="frame feature spread" id="features">
+      <div>
+        <span class="overline">Portfolio tracking</span>
+        <h2>See what moved.</h2>
+        <p>
+          Add your first holding to see its value in dollars. Enter your buy price to track
+          unrealized gains and losses.
+        </p>
+        <ul>
+          <li>
+            <ChartSpline />
+            Compare prices over 24 hours or a week.
+          </li>
+          <li>
+            <Bell />
+            Set price targets and check them in the app.
+          </li>
+          <li>
+            <Sparkles />
+            Ask Patro which holdings drove a change.
+          </li>
+        </ul>
+        <a class="text-link" href="/app?demo=1">
+          Explore the demo <ArrowUpRight size={17} />
+        </a>
+      </div>
+      <div class="proof panel">
+        <div class="proof-heading">
+          Sample portfolio <span>Sample prices</span>
+        </div>
+        <div class="proof-value">{money(demoPortfolio.total_value)}</div>
+        <span class="positive">
+          {percent(demoPortfolio.change_24h_pct)} <span class="muted">in 24h</span>
+        </span>
+        <PortfolioChart client:visible portfolio={demoPortfolio} />
+      </div>
+    </section>
+    <section class="frame spread postcard-demo">
+      <div>
+        <span class="overline">Portfolio postcards</span>
+        <h2>
+          Share your mix.
+          <br />
+          Keep your balance private.
+        </h2>
+        <p>
+          Turn your allocation into a shareable image or link. Choose what to show, preview the
+          result, and remove personal links anytime.
+        </p>
+        <a class="text-link" href="/app?share=1">
+          Make a postcard <ArrowUpRight size={17} />
+        </a>
+      </div>
+      <Postcard
+        title="My crypto mix"
+        isDemo={true}
+        allocation={demoPortfolio.allocation}
+        source="sample"
+      />
+    </section>
+    <section class="frame spread faq" id="faq">
+      <div>
+        <span class="overline">FAQ</span>
+        <h2>Questions, answered.</h2>
+        <a href="/about" class="text-link">
+          How it works <ArrowUpRight size={17} />
+        </a>
+      </div>
+      <div>
+        {faq.map(([question, answer]) => (
+          <details>
+            <summary>
+              {question} <Plus size={19} />
+            </summary>
+            <p>{answer}</p>
+          </details>
+        ))}
+      </div>
+    </section>
+    <script
+      type="application/ld+json"
+      set:html={JSON.stringify({
+        '@context': 'https://schema.org',
+        '@type': 'FAQPage',
+        mainEntity: faq.map(([name, text]) => ({
+          '@type': 'Question',
+          name,
+          acceptedAnswer: { '@type': 'Answer', text },
+        })),
+      })}
+    />
+    <section class="closing">
+      <div class="frame">
+        <h2>Start with one holding.</h2>
+        <div class="actions">
+          <a class="button primary" href="/app?start=1">
+            Start tracking <ArrowRight size={18} />
+          </a>
+          <a class="button secondary" href="/app?demo=1">
+            View demo
+          </a>
+        </div>
+      </div>
+    </section>
+  </main>
+  <SiteFooter />
+  <script>
+    import { getToken } from '../lib/api';
+    const ref = new URLSearchParams(location.search).get('ref');
+    for (const link of document.querySelectorAll<HTMLAnchorElement>(
+      'a[href^="/app"]:not(.market-band a)',
+    )) {
+      const url = new URL(link.href);
+      if (ref && /^[a-zA-Z0-9_-]{1,32}$/.test(ref)) url.searchParams.set('ref', ref);
+      if (getToken() && url.searchParams.has('start')) {
+        url.searchParams.delete('start');
+        link.firstChild!.textContent = 'My portfolio ';
+      }
+      link.href = url.href;
+    }
+  </script>
 </Layout>

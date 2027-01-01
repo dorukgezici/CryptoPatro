@@ -1,0 +1,70 @@
+---
+import Brand from './Brand';
+import { ArrowUpRight, Menu, X } from 'lucide-react';
+const links = [
+  ['Features', '/#features'],
+  ['How it works', '/about'],
+  ['FAQ', '/#faq'],
+];
+---
+
+<header class="site-header">
+  <div class="frame header-wrap">
+    <Brand />
+    <nav id="site-nav" aria-label="Main navigation">
+      {links.map(([title, url]) => (
+        <a href={url}>{title}</a>
+      ))}
+      <a
+        class="source"
+        href="https://github.com/dorukgezici/CryptoPatro"
+        target="_blank"
+        rel="noreferrer"
+      >
+        GitHub <ArrowUpRight size={14} />
+      </a>
+    </nav>
+    <a class="button light" href="/app">
+      Open app <ArrowUpRight size={17} />
+    </a>
+    <button
+      class="icon-button mobile-nav"
+      aria-controls="site-nav"
+      aria-expanded="false"
+      aria-label="Toggle navigation"
+    >
+      <Menu />
+      <X />
+    </button>
+  </div>
+</header>
+<style>
+  @media (scripting: none) {
+    .site-header .mobile-nav {
+      display: none;
+    }
+  }
+</style>
+<script>
+  const trigger = document.querySelector<HTMLButtonElement>('.mobile-nav')!;
+  const menu = document.querySelector<HTMLElement>('#site-nav')!;
+  const toggle = (open: boolean) => {
+    trigger.setAttribute('aria-expanded', String(open));
+    menu.classList.toggle('open', open);
+    if (open) menu.querySelector('a')?.focus({ preventScroll: true });
+  };
+  trigger.addEventListener('click', () => toggle(!menu.classList.contains('open')));
+  document.addEventListener('keydown', (e) => {
+    if (e.key === 'Escape' && menu.classList.contains('open')) {
+      toggle(false);
+      trigger.focus();
+    }
+  });
+  document.addEventListener('click', (e) => {
+    if (e.target instanceof Node && !trigger.contains(e.target)) toggle(false);
+  });
+  document.addEventListener('focusin', (e) => {
+    if (e.target instanceof Node && !menu.contains(e.target) && !trigger.contains(e.target))
+      toggle(false);
+  });
+</script>

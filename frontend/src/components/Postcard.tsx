@@ -1,7 +1,8 @@
 import type { Allocation, Share } from '../lib/api';
 import { percent } from '../lib/api';
 export function Postcard({
-  title = 'A little crypto perspective.',
+  title = 'My crypto portfolio',
+  publicPage = false,
   allocation,
   performance,
   isDemo,
@@ -9,6 +10,7 @@ export function Postcard({
   asOf,
 }: {
   title?: string;
+  publicPage?: boolean;
   allocation: Allocation[];
   performance?: number | null;
   isDemo: boolean;
@@ -19,15 +21,12 @@ export function Postcard({
     <div className="postcard">
       <div className="postcard-top">
         <span className="postcard-brand">
-          <img src="/favicon.svg" width="24" height="24" alt="" /> cryptopatro
+          <img src="/favicon.svg" width="24" height="24" alt="" /> CryptoPatro
         </span>
         <span>PORTFOLIO POSTCARD</span>
       </div>
       <div className="postcard-heading">
-        <h3>{title}</h3>
-        <span className="postcard-star" aria-hidden="true">
-          ✳
-        </span>
+        {publicPage ? <h1>{title}</h1> : <h3>{title || 'Untitled portfolio'}</h3>}
       </div>
       <div className="postcard-bars">
         {allocation.map((a) => (
@@ -81,12 +80,13 @@ export function Postcard({
               UTC
             </>
           )}
-          <br />A perspective. Not a recommendation.
         </span>
         <span>
           Built by
           <br />
-          <b>Doruk Gezici ↗</b>
+          <a href="https://github.com/dorukgezici" target="_blank" rel="noreferrer">
+            <b>Doruk Gezici ↗</b>
+          </a>
         </span>
       </div>
     </div>
