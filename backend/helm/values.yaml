@@ -35,8 +35,8 @@ backend:
 frontend:
   image:
     repository: dorukgezici/cryptopatro
-    tag: f53df099927bc3368cc524d2484a7431ff80ea27-frontend
-    digest: sha256:88c9e632f0eff6df9db78ee686c959858be2f5a790dc03cdbcab1380a20cef10
+    tag: 326991c1278935c1ae05d4bea5635a99c6b74772-frontend
+    digest: sha256:8ff4203daaa51ada99def8861bde85f2f3f156f07089050d58484d81faaaff02
     pullPolicy: IfNotPresent
   publicSiteUrl: https://cryptopatro.pub.gezici.me
   resources:
