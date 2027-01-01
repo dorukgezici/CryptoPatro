@@ -1,12 +1,14 @@
 # CryptoPatro
 
-**Your crypto, a little clearer.** A calm, open-source portfolio workspace by [Doruk Gezici](https://github.com/dorukgezici).
+**Your crypto, in focus.** An open-source portfolio tracker by [Doruk Gezici](https://github.com/dorukgezici).
 
 Track holdings, understand your allocation, and turn your portfolio mix into a shareable snapshot. Built with FastAPI, Pydantic AI, Astro, and React. The project runs without exchange credentials or an AI key.
 
-[Try CryptoPatro](https://cryptopatro.pub.gezici.me).
+[Try the deployed release](https://cryptopatro.pub.gezici.me) or [preview the redesigned interface](docs/redesign.md).
 
-![CryptoPatro live dashboard showing sample holdings](docs/screenshots/live-dashboard.jpg)
+![CryptoPatro landing page with market prices and a shortcut to the demo](docs/screenshots/redesign-landing.jpg)
+
+[Sample portfolio](docs/screenshots/redesign-dashboard.jpg) · [Mobile home](docs/screenshots/redesign-mobile-home.jpg) · [Mobile dashboard](docs/screenshots/redesign-mobile-dashboard.jpg) · [Shareable postcard](docs/screenshots/redesign-postcard.png)
 
 ## What works
 
@@ -41,7 +43,7 @@ npm ci
 npm run dev
 ```
 
-Open [localhost:4321](http://localhost:4321). API documentation is at [localhost:8000/docs](http://localhost:8000/docs), and health is at [localhost:8000/api/health](http://localhost:8000/api/health). No environment file is required for local summaries and sample mode. Live prices require access to CoinGecko's public API.
+Open the [home page](http://localhost:4321) or [demo portfolio](http://localhost:4321/app?demo=1). API documentation is at [localhost:8000/docs](http://localhost:8000/docs), and health is at [localhost:8000/api/health](http://localhost:8000/api/health). No environment file is required for local summaries and sample mode. Live prices require access to CoinGecko's public API.
 
 ### Optional AI
 

@@ -1,187 +1,144 @@
 ---
 import Layout from '../layouts/Layout.astro';
-import { Postcard } from '../components/Postcard';
-import { demoPortfolio } from '../lib/demo';
+import SiteHeader from '../components/SiteHeader.astro';
+import SiteFooter from '../components/SiteFooter.astro';
+import { ArrowRight, Plus } from 'lucide-react';
+import '../styles/landing.css';
+const topics = [
+  [
+    'Where do the prices come from?',
+    'CoinGecko supplies indicative USD quotes and seven days of price history for Bitcoin, Ethereum, Solana, USD Coin, Avalanche and Chainlink. Quotes are cached briefly. If the provider is unavailable, the dashboard labels any older quotes or illustrative sample prices. Check the timestamp next to the source.',
+  ],
+  [
+    'What does the chart show?',
+    'Each point values today’s quantities at earlier prices. This shows how the assets you hold now moved over the selected period. It cannot reconstruct what you held at that time. The estimated 24-hour change uses each coin’s reported daily change, so it may differ slightly from sampled chart points.',
+  ],
+  [
+    'How are gains and losses calculated?',
+    'For each asset, we multiply the quantity by its current price and subtract the quantity times your average buy price. Portfolio return divides the total unrealized gain or loss by total cost. Leaving any buy price blank or at zero hides portfolio returns. Fees, sales, taxes and realized returns are excluded.',
+  ],
+  [
+    'How do I keep access to my portfolio?',
+    'The server saves your holdings and alerts. This browser stores the secret key that lets you manage them. Anyone with access to this browser profile can see the portfolio. Clearing site data or closing a private browsing session removes the key. Account recovery and sync between devices are unavailable.',
+  ],
+  [
+    'What does Ask Patro use?',
+    'Each question is independent. When configured, an AI provider interprets the question through Pydantic AI. The server calculates the figures. Otherwise, Patro labels the response as a local summary. Patro does not predict prices or place trades.',
+  ],
+  [
+    'When are alerts checked?',
+    'Open Alerts or select Check prices to compare targets with fresh quotes. Sample or stale prices cannot trigger an alert. There are no background, email or push notifications.',
+  ],
+  [
+    'What is public on a postcard?',
+    'Anyone with the link sees your title, asset names and allocation percentages. You can include your unrealized return percentage. Balances, quantities and buy prices stay private. Removing a personal link disables future access to the page and image. Downloaded copies remain. Sample links cannot be revoked. We count share and referral events without recording portfolio values in those events.',
+  ],
+];
 ---
 
 <Layout
-  title="Crypto portfolio tracker, with perspective | CryptoPatro"
-  description="Track your crypto without connecting a wallet. See your mix, understand your numbers, and share a portfolio postcard. Free, open source, by Doruk Gezici."
+  title="How CryptoPatro works | Portfolio tracking guide"
+  description="Learn how to start a portfolio, keep access, read the charts and choose which numbers to share on a CryptoPatro postcard."
 >
-  <div class="public-shell">
-    <header class="public-nav">
-      <a class="brand" href="/">
-        <img src="/favicon.svg" width="34" height="34" alt="" />
-        <span>
-          cryptopatro<span class="brand-dot">.</span>
-        </span>
-      </a>
-      <nav class="public-nav-actions" aria-label="Main navigation">
-        <a class="about-nav-github" href="https://github.com/dorukgezici/CryptoPatro">
-          Open source ↗
+  <SiteHeader />
+  <main class="story" id="main">
+    <div class="frame intro">
+      <div class="overline">How it works</div>
+      <h1>From your first coin to your whole portfolio.</h1>
+      <p>
+        Enter what you own by hand. CryptoPatro follows the prices without access to your wallet or
+        exchange.
+      </p>
+      <div class="actions">
+        <a class="button primary" href="/app?start=1">
+          Start tracking <ArrowRight size={17} />
         </a>
-        <a class="button primary" href="/?start=1">
-          Make it yours <span aria-hidden="true">↗</span>
+        <a class="button secondary" href="/app?demo=1">
+          View demo
         </a>
-      </nav>
-    </header>
-    <main id="main">
-      <section class="public-hero">
-        <div class="eyebrow">
-          <span class="status-dot"></span> A CALMER CORNER OF CRYPTO
-        </div>
-        <h1>
-          Your crypto.
-          <br />A little <span>clearer.</span>
-        </h1>
+      </div>
+    </div>
+    <ol class="frame steps">
+      {[
+        [
+          'Choose a coin',
+          'Add the quantity you hold. Include your average buy price if you know it.',
+        ],
+        [
+          'Read the overview',
+          'See your daily change, compare allocations and ask Patro what influenced your numbers.',
+        ],
+        [
+          'Share on your terms',
+          'Preview a postcard of your allocation. Make a link or save an image to share.',
+        ],
+      ].map(([title, copy], i) => (
+        <li>
+          <b>0{i + 1}</b>
+          <h2>{title}</h2>
+          <p>{copy}</p>
+        </li>
+      ))}
+    </ol>
+    <section class="frame spread faq" id="methodology">
+      <div>
+        <div class="overline">Methodology</div>
+        <h2>Behind the numbers</h2>
         <p>
-          A personal portfolio tracker for people who want perspective, not another screen to stare
-          at. See what you own. Understand your mix. Get on with your day.
+          CryptoPatro is a tracking tool for personal use. It doesn’t provide investment advice.
         </p>
-        <a class="button primary" href="/?start=1">
-          Start with one holding <span aria-hidden="true">↗</span>
-        </a>
-        <div class="about-proof">
-          <span>✓ Free and open source</span>
-          <span>✓ No exchange keys</span>
-          <span>✓ No signup to get started</span>
-        </div>
-      </section>
-      <section class="about-visual">
-        <div>
-          <div class="eyebrow">YOUR PERSPECTIVE, BEAUTIFULLY PACKED</div>
-          <h2>
-            A portfolio is personal.
-            <br />
-            Your balance can stay that way.
-          </h2>
-          <p>
-            Turn your allocation into a little postcard. Share your perspective with a friend, or
-            the internet. Your quantities, balance, and cost basis stay behind.
-          </p>
-          <a class="text-link" href="/?share=1">
-            Try a sample postcard <span aria-hidden="true">↗</span>
-          </a>
-        </div>
-        <Postcard allocation={demoPortfolio.allocation} isDemo={true} source="sample" />
-      </section>
-      <section class="about-columns" aria-label="How it works">
-        <article>
-          <div class="about-step">01 / A CLEARER PICTURE</div>
-          <h2>Start with what you own.</h2>
-          <p>
-            Add an asset, its quantity, and your average buy price. Your private workspace shows its
-            value, cost basis, and estimated price movement in one place.
-          </p>
-        </article>
-        <article>
-          <div class="about-step">02 / A LITTLE CONTEXT</div>
-          <h2>Understand the bigger picture.</h2>
-          <p>
-            See where your portfolio is concentrated. Ask Patro to explain the numbers in plain
-            language. Set a target price and check it when you come back.
-          </p>
-        </article>
-        <article>
-          <div class="about-step">03 / A SHARED PERSPECTIVE</div>
-          <h2>Pass something useful on.</h2>
-          <p>
-            Make a postcard of your mix. Share a public link or save an image. Every postcard gives
-            the next person a simple way to build their own.
-          </p>
-        </article>
-      </section>
-      <section class="methodology" id="methodology">
-        <div>
-          <div class="eyebrow">NO BLACK BOXES</div>
-          <h2>Good perspective starts with honest numbers.</h2>
-          <p>Here’s exactly what you’re looking at, and what this first release does.</p>
-        </div>
-        <div>
-          <details open>
-            <summary>Where do the prices come from?</summary>
-            <p>
-              CoinGecko provides indicative USD quotes and seven-day price history for Bitcoin,
-              Ethereum, Solana, USDC, Avalanche, and Chainlink. Quotes are cached briefly. If the
-              provider is unavailable, the app labels cached or illustrative sample prices and shows
-              their timestamp. Sample data is never described as live.
-            </p>
-          </details>
+      </div>
+      <div>
+        {topics.map(([title, copy]) => (
           <details>
-            <summary>How are returns and charts calculated?</summary>
-            <p>
-              Value is quantity multiplied by the latest quote. Unrealized profit compares that
-              value with your entered average buy price. Returns are hidden when cost basis is
-              unknown. The chart revalues your current quantities at past prices. It is a
-              hypothetical view, not your actual account history. Fees, sells, taxes, and realized
-              returns are not tracked.
-            </p>
+            <summary>
+              {title}
+              <Plus size={19} />
+            </summary>
+            <p>{copy}</p>
           </details>
-          <details>
-            <summary>Where is my portfolio saved?</summary>
-            <p>
-              Your holdings are saved on the server. A private bearer key in this browser provides
-              access. No wallet access or exchange credentials are needed. Clearing browser storage
-              loses that key. This release does not include account recovery, cross-device sync, or
-              exchange imports.
-            </p>
-          </details>
-          <details>
-            <summary>Is Patro really AI?</summary>
-            <p>
-              When an AI provider is configured by the host, Pydantic AI interprets your question
-              and the server answers with verified portfolio calculations. Otherwise Patro provides
-              a clearly labeled local portfolio summary. It does not predict prices or place trades.
-              Each question is independent, and portfolio context is educational.
-            </p>
-          </details>
-          <details>
-            <summary>What happens when I create a postcard?</summary>
-            <p>
-              You choose a title and whether to include a return percentage. The public snapshot
-              contains asset names and allocation percentages, never balances, quantities, cost
-              basis, or your access key. Anyone with its link can view it. Personal postcards can be
-              revoked from the share dialog. Demo postcards are public samples. Basic share and
-              referral events help understand how the product is discovered, without recording
-              portfolio values or browser identifiers.
-            </p>
-          </details>
-          <details>
-            <summary>How do price alerts work?</summary>
-            <p>
-              Alerts are checked when you open the price alerts screen or select “Check prices.”
-              Only fresh provider quotes can trigger an alert. They are in-app checks, not
-              background notifications. Email, push, and Telegram delivery are not part of this
-              release.
-            </p>
-          </details>
-        </div>
-      </section>
-      <section class="about-maker">
-        <div>
-          <div class="eyebrow">A SMALL, INDEPENDENT PROJECT</div>
-          <h2>Built by Doruk Gezici.</h2>
-          <p>
-            CryptoPatro began as a personal crypto tracking project. This is its next chapter: an
-            open-source tool that makes the numbers easier to live with. Follow the build, read the
-            code, or help shape what comes next.
-          </p>
-        </div>
-        <a
-          class="button secondary"
-          href="https://github.com/dorukgezici"
-          target="_blank"
-          rel="noreferrer"
-        >
-          Meet the maker <span aria-hidden="true">↗</span>
-        </a>
-      </section>
-    </main>
-    <footer class="public-footer">
-      <span>© {new Date().getFullYear()} CryptoPatro. A perspective, not investment advice.</span>
-      <a href="/">
-        Explore the sample portfolio <span aria-hidden="true">↗</span>
-      </a>
-    </footer>
-  </div>
+        ))}
+      </div>
+    </section>
+  </main>
+  <SiteFooter />
 </Layout>
+<style>
+  .intro {
+    padding-block: 85px 65px;
+  }
+  .intro h1 {
+    max-width: 740px;
+  }
+  .intro .actions {
+    margin-top: 30px;
+  }
+  .steps {
+    padding: 42px 0;
+    list-style: none;
+    border-block: 1px solid var(--edge);
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 6%;
+  }
+  .steps b {
+    color: var(--accent);
+    font: 500 14px var(--mono);
+  }
+  .steps h2 {
+    margin: 14px 0;
+    font-size: 23px;
+  }
+  .steps p {
+    font-size: 16px;
+  }
+  @media (max-width: 740px) {
+    .intro {
+      padding-block: 58px;
+    }
+    .steps {
+      grid-template-columns: 1fr;
+      gap: 32px;
+    }
+  }
+</style>

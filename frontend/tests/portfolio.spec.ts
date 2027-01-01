@@ -1,6 +1,7 @@
+import { writeFile } from 'node:fs/promises';
 import { test, expect, type Page } from '@playwright/test';
 
-async function openPortfolio(page: Page, path = '/') {
+async function openPortfolio(page: Page, path = '/app') {
   await page.goto(path);
   await expect(page.locator('.value-footer-time')).toContainText('As of');
 }
@@ -45,7 +46,7 @@ test('a private holding persists, updates, and can be removed', async ({ page })
   await addHolding(page);
   await page.reload();
   await expect(page.getByRole('button', { name: /My workspace/ })).toBeVisible();
-  await page.getByRole('button', { name: 'My holdings', exact: true }).click();
+  await page.getByRole('button', { name: 'Holdings', exact: true }).click();
   await expect(page.getByRole('cell', { name: /0\.31415937/ })).toBeVisible();
   await page.getByRole('button', { name: 'Edit Bitcoin holding', exact: true }).click();
   const dialog = page.getByRole('dialog');
@@ -70,7 +71,7 @@ test('separate browsers receive separate private portfolios', async ({ page, bro
   const other = await browser.newContext();
   try {
     const secondPage = await other.newPage();
-    await openPortfolio(secondPage, 'http://127.0.0.1:4322/');
+    await openPortfolio(secondPage, 'http://127.0.0.1:4322/app');
     await expect(secondPage.getByRole('button', { name: /Demo workspace/ })).toBeVisible();
     await addHolding(secondPage, 'ethereum', '2', '2500');
     const firstPortfolio = await privatePortfolio(page);
@@ -97,7 +98,7 @@ test('separate browsers receive separate private portfolios', async ({ page, bro
 
 test('in-app alerts persist and sample quotes never trigger them', async ({ page }) => {
   await openPortfolio(page);
-  await page.getByRole('button', { name: 'Price alerts', exact: true }).click();
+  await page.getByRole('button', { name: 'Alerts', exact: true }).click();
   await page.getByRole('button', { name: 'Create alert', exact: true }).click();
   const dialog = page.getByRole('dialog');
   await dialog
@@ -113,13 +114,11 @@ test('in-app alerts persist and sample quotes never trigger them', async ({ page
   await expect(page.getByText('watching', { exact: true })).toBeVisible();
   await page.reload();
   await expect(page.getByRole('button', { name: /My workspace/ })).toBeVisible();
-  await page.getByRole('button', { name: 'Price alerts', exact: true }).click();
+  await page.getByRole('button', { name: 'Alerts', exact: true }).click();
   await page.getByRole('button', { name: 'Check prices', exact: true }).click();
   await expect(page.getByText('watching', { exact: true })).toBeVisible();
   await page.getByRole('button', { name: 'Delete BTC alert', exact: true }).click();
-  await expect(
-    page.getByRole('heading', { name: 'Make room for a little less checking.' }),
-  ).toBeVisible();
+  await expect(page.getByRole('heading', { name: 'No price alerts yet' })).toBeVisible();
 });
 
 test('Patro gives a labeled factual local summary without a provider', async ({ page }) => {
@@ -210,6 +209,7 @@ test('a shared postcard exposes only opted-in data and can be revoked', async ({
     expect(image.headers()['content-type']).toContain('image/png');
     expect(image.headers()['cache-control']).toBe('no-store');
     expect((await image.body()).subarray(0, 8).toString('hex')).toBe('89504e470d0a1a0a');
+    await writeFile(testInfo.outputPath('download.png'), await image.body());
     await publicPage.evaluate(() => document.fonts.ready);
     await publicPage.screenshot({
       path: testInfo.outputPath('public-postcard.png'),
@@ -245,30 +245,30 @@ test('hiding balances also hides holding quantities until restored', async ({ pa
     personal.total_value,
   );
   await page.getByRole('button', { name: 'Hide balances', exact: true }).click();
-  await expect(page.getByText('Balances are tucked away.')).toBeVisible();
+  await expect(page.getByText('Balances hidden')).toBeVisible();
+  await page.reload();
+  await expect(page.getByText('Balances hidden')).toBeVisible();
   await expect(page.locator('.holdings-panel')).not.toContainText('0.314159');
   await expect(page.getByRole('main')).not.toContainText(value);
-  await page.getByRole('button', { name: 'My holdings', exact: true }).click();
+  await page.getByRole('button', { name: 'Holdings', exact: true }).click();
   await expect(page.getByRole('main')).not.toContainText('0.31415937');
   await expect(page.getByRole('main')).not.toContainText(value);
   await page.getByRole('button', { name: 'Overview', exact: true }).click();
   await page.getByRole('button', { name: 'Show balances', exact: true }).click();
   await expect(page.locator('.big-value')).toHaveText(value);
-  await page.getByRole('button', { name: 'My holdings', exact: true }).click();
+  await page.getByRole('button', { name: 'Holdings', exact: true }).click();
   await expect(page.getByRole('cell', { name: /0\.31415937/ })).toBeVisible();
 });
 
 test('a missing postcard gives an honest error and keeps search indexing off', async ({ page }) => {
   const response = await page.goto('/share/not-a-real-postcard');
   expect(response?.status()).toBe(404);
-  await expect(page.getByRole('heading', { name: 'This postcard has moved on.' })).toBeVisible();
+  await expect(page.getByRole('heading', { name: 'Postcard not found' })).toBeVisible();
   await expect(page.locator('meta[name="robots"]')).toHaveAttribute('content', 'noindex, nofollow');
   const image = await page.request.get('/share/not-a-real-postcard.png');
   expect(image.status()).toBe(404);
   await page.getByRole('link', { name: /Explore CryptoPatro/ }).click();
-  await expect(
-    page.getByRole('heading', { name: 'A little clarity. A lot more control.' }),
-  ).toBeVisible();
+  await expect(page.getByRole('heading', { name: /Your crypto,\s*in focus\./ })).toBeVisible();
 });
 
 test('direct starter and share links work with keyboard-accessible dialogs', async ({ page }) => {
@@ -313,17 +313,13 @@ for (const viewport of [
     page.on('pageerror', (error) => errors.push(error.message));
     await openPortfolio(page);
     await page.evaluate(() => document.fonts.ready);
-    await expect(
-      page.getByRole('heading', { name: 'A little clarity. A lot more control.' }),
-    ).toBeVisible();
+    await expect(page.getByRole('heading', { name: 'Portfolio overview' })).toBeVisible();
     expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth + 1)).toBe(
       true,
     );
     if (viewport.name === 'mobile') {
-      await page.getByRole('button', { name: 'Open navigation', exact: true }).click();
-      await page.getByRole('button', { name: 'My holdings', exact: true }).click();
-      await expect(page.getByRole('heading', { name: 'Your crypto, all together.' })).toBeVisible();
-      await page.getByRole('button', { name: 'Open navigation', exact: true }).click();
+      await page.getByRole('button', { name: 'Holdings', exact: true }).click();
+      await expect(page.getByRole('heading', { name: 'My holdings' })).toBeVisible();
       await page.getByRole('button', { name: 'Overview', exact: true }).click();
     }
     await page.screenshot({

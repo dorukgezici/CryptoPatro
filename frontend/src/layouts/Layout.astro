@@ -2,6 +2,7 @@
 import '@fontsource-variable/dm-sans';
 import '@fontsource-variable/manrope';
 import '../styles/globals.css';
+import displayFont from '@fontsource-variable/manrope/files/manrope-latin-wght-normal.woff2?url';
 interface Props {
   title?: string;
   description?: string;
@@ -9,8 +10,8 @@ interface Props {
   noindex?: boolean;
 }
 const {
-  title = 'CryptoPatro | Your crypto, a little clearer.',
-  description = 'A calmer home for your crypto. Track your holdings, understand your allocation, and share your perspective. Free and open source.',
+  title = 'CryptoPatro | Free crypto portfolio tracker',
+  description = 'Track crypto holdings, compare price moves and share allocation postcards. Free and open source. No wallet connection or signup required.',
   image = '/og.png',
   noindex = false,
 } = Astro.props;
@@ -25,7 +26,8 @@ const canonical = new URL(
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
-    <meta name="theme-color" content="#f7f7f2" />
+    <meta name="theme-color" content="#09090b" />
+    <link rel="preload" href={displayFont} as="font" type="font/woff2" crossorigin="anonymous" />
     <meta name="description" content={description} />
     <title>{title}</title>
     <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
@@ -64,7 +66,9 @@ const canonical = new URL(
         const name =
           href === 'https://github.com/dorukgezici'
             ? 'maker_clicked'
-            : href.startsWith('/?start=1')
+            : link.origin === location.origin &&
+                link.pathname === '/app' &&
+                new URL(link.href).searchParams.has('start')
               ? 'start_clicked'
               : null;
         if (!name) return;

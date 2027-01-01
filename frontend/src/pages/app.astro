@@ -1,0 +1,36 @@
+---
+import Layout from '../layouts/Layout.astro';
+import App from '../components/App';
+import '../styles/workspace.css';
+---
+
+<Layout title="Portfolio dashboard | CryptoPatro" noindex>
+  <div class="fallback">
+    <img src="/favicon.svg" alt="" width="44" height="44" />
+    <strong>CryptoPatro</strong>
+    <p>Enable JavaScript to manage your portfolio.</p>
+    <a class="button secondary" href="/about">
+      How it works
+    </a>
+  </div>
+  <App client:load />
+</Layout>
+<style>
+  .fallback {
+    display: none;
+  }
+  @media (scripting: none) {
+    :global(.app-shell) {
+      display: none;
+    }
+    .fallback {
+      display: grid;
+      place-items: center;
+      gap: 18px;
+      padding: 24px;
+      min-height: 80vh;
+      align-content: center;
+      text-align: center;
+    }
+  }
+</style>

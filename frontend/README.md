@@ -9,6 +9,20 @@ npm run dev
 
 The development server runs at `http://localhost:4321`. Start the FastAPI backend on port 8000 first. Browsers request `/api` on the frontend origin. Both development and production use the same Astro proxy endpoint. Set `BACKEND_URL` in the server environment to change the upstream server.
 
+## Routes
+
+- `/` introduces the product. Returning visitors can go straight to their portfolio.
+- `/app` opens the portfolio overview. The other tabs use `/app#holdings`, `/app#markets`, and `/app#alerts`.
+- `/app?start=1` opens the holding editor. The amount is required and the average buy price is optional.
+- `/app?demo=1` opens a separate sample portfolio, even for returning visitors.
+- `/app?share=1` opens a postcard preview. Publishing requires an explicit action.
+- `/share/{slug}` displays a public postcard. Append `.png` for its downloadable image.
+- `/about` explains pricing, calculations, and privacy.
+
+Legacy home links with `start` or `share` redirect to `/app` with their query parameters intact.
+
+## Production build
+
 ```sh
 npm run check
 npm run typecheck
