@@ -21,12 +21,12 @@ The NetworkPolicy accepts TCP `4321` only from pods with both Traefik labels in 
 
 ## Image and proxy preparation
 
-Both release images target `linux/arm64` and are pinned in `values.yaml`. The [backend release](https://github.com/dorukgezici/CryptoPatro/actions/runs/38141973864) uses source `f53df09`. The [redesigned frontend](https://github.com/dorukgezici/CryptoPatro/actions/runs/53180390468) uses [verified source](https://github.com/dorukgezici/CryptoPatro/actions/runs/53180386759) `326991c`.
+Both release images target `linux/arm64` and are pinned in `values.yaml`. The [release workflow](https://github.com/dorukgezici/CryptoPatro/actions/runs/53182019210) published both images from [verified source](https://github.com/dorukgezici/CryptoPatro/actions/runs/53182014088) `9f07f3e`.
 
 | Container | Repository | Pinned digest |
 | --- | --- | --- |
-| Backend | `dorukgezici/cryptopatro` | `sha256:f7f320d184e65147d599e79df29528f175788a362001d65d772afe6fac7cbb86` |
-| Frontend | `dorukgezici/cryptopatro` | `sha256:8ff4203daaa51ada99def8861bde85f2f3f156f07089050d58484d81faaaff02` |
+| Backend | `dorukgezici/cryptopatro` | `sha256:144c04a228d3ca77359103b94db9d9e9df4baf427e7b8aa1bd7e5f583daf143d` |
+| Frontend | `dorukgezici/cryptopatro` | `sha256:17780e13d40e62a513ff6d9cf3e8b5c783720c69542053531385eeb21f1d21a2` |
 
 A nonempty digest renders `repository@sha256:...` and takes precedence over the tag. With an empty digest, the chart uses `repository:tag`. Use an immutable release tag in that case. For a later release, run the Build Release Images workflow on the source commit, verify the ARM64 manifests and update the digest pins for changed components. Do not reuse the legacy `latest` image.
 

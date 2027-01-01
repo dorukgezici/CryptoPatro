@@ -1,6 +1,6 @@
 # CryptoPatro API
 
-FastAPI + Pydantic AI on Python 3.15.0. The API owns portfolio calculations, private data, public quote retrieval, in-app alerts and immutable allocation cards. Dependencies are pinned to verified stable registry versions and `uv.lock` makes installs repeatable.
+FastAPI + Pydantic AI on Python 3.15.3. The API owns portfolio calculations, private data, public quote retrieval, in-app alerts and immutable allocation cards. Dependencies are pinned to verified stable registry versions and `uv.lock` makes installs repeatable.
 
 ```sh
 uv sync --frozen
@@ -55,7 +55,7 @@ The report returns both trailing 7-day and 30-day UTC event counts, plus current
 
 ## Deployment
 
-The repository's root Docker Compose stack proxies `/api` from Astro to this service and persists `/app/data`. The backend container runs as a non-root user. Python 3.15.0 is installed through uv on Debian because the official Python Docker tag was not yet published when checked. No old runtime is shipped.
+The repository's root Docker Compose stack proxies `/api` from Astro to this service and persists `/app/data`. The backend container runs as a non-root user. The image uses uv to install Python 3.15.3 on Debian Trixie.
 
 Use one backend worker for this baseline: SQLite persists across restarts, while market caches and abuse-control windows are process-local. Put HTTPS at the frontend edge and back up the persistent volume. Horizontal scaling needs shared rate limiting and a client/server database.
 
