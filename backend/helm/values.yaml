@@ -3,8 +3,8 @@
 backend:
   image:
     repository: dorukgezici/cryptopatro
-    tag: f53df099927bc3368cc524d2484a7431ff80ea27-backend
-    digest: sha256:f7f320d184e65147d599e79df29528f175788a362001d65d772afe6fac7cbb86
+    tag: 9f07f3e07652d4079c53dc37d7f733566b913999-backend
+    digest: sha256:144c04a228d3ca77359103b94db9d9e9df4baf427e7b8aa1bd7e5f583daf143d
     pullPolicy: IfNotPresent
   marketEnabled: true
   # The OCI TCP proxy does not preserve visitor addresses. Quotas use verified
@@ -35,8 +35,8 @@ backend:
 frontend:
   image:
     repository: dorukgezici/cryptopatro
-    tag: 326991c1278935c1ae05d4bea5635a99c6b74772-frontend
-    digest: sha256:8ff4203daaa51ada99def8861bde85f2f3f156f07089050d58484d81faaaff02
+    tag: 9f07f3e07652d4079c53dc37d7f733566b913999-frontend
+    digest: sha256:17780e13d40e62a513ff6d9cf3e8b5c783720c69542053531385eeb21f1d21a2
     pullPolicy: IfNotPresent
   publicSiteUrl: https://cryptopatro.pub.gezici.me
   resources:
